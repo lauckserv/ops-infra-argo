@@ -14,9 +14,7 @@ spec:
   # Only permit applications to deploy to the guestbook namespace in the same cluster
   destinations:
     - namespace: "*"
-      server: https://kubernetes.default.svc
-    - namespace: "*"
-      server: https://rancher.lauckserv.net/k8s/clusters/c-m-klrcgt5t # tools
+      server: https://kubernetes.default.svc # tools (in-cluster)
     - namespace: "*"
       server: https://192.168.225.12:6443 # prodssd
   # Deny all cluster-scoped resources from being created, except for Namespace
