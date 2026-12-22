@@ -1,15 +1,15 @@
+# Deploys everything in mildlyimpressive/apps, including itself.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  # Must match the Helm release name in homelab/README.md.
-  name: argocd
+  name: root
   namespace: argocd
 spec:
   project: platform
   source:
     repoURL: https://github.com/lauckserv/ops-infra-argo
     targetRevision: main
-    path: homelab/argocd
+    path: mildlyimpressive/apps
   destination:
     server: https://kubernetes.default.svc
     namespace: argocd
@@ -17,6 +17,3 @@ spec:
     automated:
       prune: true
       selfHeal: true
-    syncOptions:
-      # The ApplicationSet CRD is too large for a client-side apply.
-      - ServerSideApply=true

@@ -1,4 +1,4 @@
-# homelab
+# mildlyimpressive
 
 Argo CD for the new clusters. It runs on `int` and will also manage `dmz`. The
 rest of this repository belongs to the old Argo CD (argo.lauckserv.net), which
@@ -32,14 +32,14 @@ on a machine that can reach 192.168.39.10.
 
    ```bash
    helm repo add argo https://argoproj.github.io/argo-helm
-   helm dependency build homelab/argocd
-   helm install argocd homelab/argocd --namespace argocd --create-namespace --wait
+   helm dependency build mildlyimpressive/argocd
+   helm install argocd mildlyimpressive/argocd --namespace argocd --create-namespace --wait
    ```
 
 3. Hand it over to git:
 
    ```bash
-   kubectl apply -f homelab/apps/
+   kubectl apply -f mildlyimpressive/apps/
    kubectl -n argocd get applications
    ```
 
