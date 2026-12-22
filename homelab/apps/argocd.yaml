@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  # Must match the Helm release name in homelab/README.md.
+  name: argocd
+  namespace: argocd
+spec:
+  project: platform
+  source:
+    repoURL: https://github.com/lauckserv/ops-infra-argo
+    targetRevision: main
+    path: homelab/argocd
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      # The ApplicationSet CRD is too large for a client-side apply.
+      - ServerSideApply=true

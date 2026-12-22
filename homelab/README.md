@@ -1,0 +1,64 @@
+# homelab
+
+Argo CD for the new clusters. It runs on `int` and will also manage `dmz`. The
+rest of this repository belongs to the old Argo CD (argo.lauckserv.net), which
+doesn't read this folder.
+
+- `argocd/`: the Argo CD chart and its values.
+- `apps/`: everything Argo CD deploys. `root.yaml` watches this folder, so a file
+  merged here is deployed, and a change to `argocd/` upgrades Argo CD itself.
+
+## Installing it
+
+Once per cluster, after this folder is on `main`. It needs `helm` and `kubectl`
+on a machine that can reach 192.168.39.10.
+
+1. Get a kubeconfig. On an `int` system node (192.168.39.11), run:
+
+   ```bash
+   sudo sed 's/127.0.0.1/192.168.39.10/' /etc/rancher/rke2/rke2.yaml
+   ```
+
+   Save the output as `~/.kube/int.yaml` on your machine. It gives full control
+   of the cluster, so keep it out of git. Then:
+
+   ```bash
+   chmod 600 ~/.kube/int.yaml
+   export KUBECONFIG=~/.kube/int.yaml
+   kubectl get nodes   # the names must be those of the int cluster
+   ```
+
+2. Install Argo CD, from the root of this repository:
+
+   ```bash
+   helm repo add argo https://argoproj.github.io/argo-helm
+   helm dependency build homelab/argocd
+   helm install argocd homelab/argocd --namespace argocd --create-namespace --wait
+   ```
+
+3. Hand it over to git:
+
+   ```bash
+   kubectl apply -f homelab/apps/
+   kubectl -n argocd get applications
+   ```
+
+   After a few minutes, `root` and `argocd` are `Synced` and `Healthy`. From then
+   on, change it through pull requests, not with `helm upgrade`.
+
+## Opening it
+
+There is no ingress on `int` yet, so use a port forward and open
+<https://localhost:8080>. The browser warns about the certificate.
+
+```bash
+kubectl -n argocd port-forward svc/argocd-server 8080:443
+```
+
+The user is `admin`, with this password:
+
+```bash
+kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d; echo
+```
+
+Change it under **User Info**, then delete that secret.

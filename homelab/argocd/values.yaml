@@ -1,0 +1,15 @@
+argo-cd:
+  # Not used: there is no single sign-on, and no notifications are set up.
+  dex:
+    enabled: false
+  notifications:
+    enabled: false
+  configs:
+    clusterCredentials:
+      # The cluster Argo CD runs in. Without this it is called "in-cluster".
+      # It has no credentials: Argo CD uses its own service account.
+      int:
+        server: https://kubernetes.default.svc
+        config:
+          tlsClientConfig:
+            insecure: false
