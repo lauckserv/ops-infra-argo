@@ -1,0 +1,36 @@
+apiVersion: k8up.io/v1
+kind: Schedule
+metadata:
+  name: nightly
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  backend:
+    repoPasswordSecretRef:
+      name: backup
+      key: repo-password
+    rest:
+      # The Synology. It accepts new backups, but doesn't let anyone delete them.
+      url: https://backup.lauckserv.net/int/
+      userSecretRef:
+        name: backup
+        key: server-user
+      # The field really has this name.
+      passwordSecretReg:
+        name: backup
+        key: server-password
+  # To read every file, whichever user the app runs as.
+  podSecurityContext:
+    runAsUser: 0
+  resourceRequirementsTemplate:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 1Gi
+  # Old backups are removed on the Synology, at 4:00.
+  backup:
+    schedule: "0 1 * * *"
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3

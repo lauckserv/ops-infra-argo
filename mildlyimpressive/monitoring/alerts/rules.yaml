@@ -65,3 +65,15 @@ groups:
         annotations:
           summary: A certificate can't be issued or renewed.
           description: cert-manager can't issue or renew {{ $labels.exported_namespace }}/{{ $labels.name }}.
+      # Failed backups also trigger KubeJobFailed, which comes with the chart.
+      - alert: BackupMissing
+        expr: |
+          (max by (namespace) (kube_persistentvolumeclaim_created{namespace!="monitoring"}) < time() - 26 * 3600)
+          unless on (namespace)
+          (max by (namespace) (kube_job_status_completion_time{job_name=~"backup-.*"}) > time() - 26 * 3600)
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: An app has no recent backup.
+          description: The volumes of {{ $labels.namespace }} were not backed up in the last 26 hours. Run kubectl -n {{ $labels.namespace }} get backups,jobs.

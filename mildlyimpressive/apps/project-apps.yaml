@@ -9,6 +9,8 @@ spec:
   description: Apps from ops-cluster-production
   sourceRepos:
     - https://github.com/lauckserv/ops-cluster-production
+    # Only for app-backup, which every app gets.
+    - https://github.com/lauckserv/ops-infra-argo
   destinations:
     - server: https://kubernetes.default.svc # int
       namespace: "*"
@@ -21,6 +23,8 @@ spec:
       namespace: "!cert-manager"
     - server: https://kubernetes.default.svc
       namespace: "!external-secrets"
+    - server: https://kubernetes.default.svc
+      namespace: "!k8up"
     - server: https://kubernetes.default.svc
       namespace: "!metallb-system"
     - server: https://kubernetes.default.svc

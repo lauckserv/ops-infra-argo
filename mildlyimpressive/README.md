@@ -10,6 +10,7 @@ doesn't read this folder.
 - `apps/apps-int.yaml`: deploys the apps on `int`, one per folder in
   `mildlyimpressive/int` of `ops-cluster-production`. This repository only has
   Argo CD itself and the cluster tools.
+- `app-backup/`: the nightly backup that every one of those apps gets.
 
 ## Installing it
 

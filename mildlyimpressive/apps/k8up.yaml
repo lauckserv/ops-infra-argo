@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: k8up
+  namespace: argocd
+spec:
+  project: platform
+  source:
+    repoURL: https://github.com/lauckserv/ops-infra-argo
+    targetRevision: main
+    path: mildlyimpressive/k8up
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: k8up
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    # An app may have to wait for another one. See ../README.md.
+    retry:
+      limit: 20
+      refresh: true
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m
+    syncOptions:
+      - CreateNamespace=true
+      # The CRDs are too large for a client-side apply.
+      - ServerSideApply=true
