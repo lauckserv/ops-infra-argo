@@ -52,3 +52,35 @@ tests:
       - expr: ALERTS
         eval_time: 60m
         exp_samples: []
+  - name: Backups
+    interval: 2m
+    input_series:
+      # Backed up at 1h, 25h and 49h. A value every 2 minutes, for 60 hours.
+      - series: 'kube_persistentvolumeclaim_created{namespace="good",persistentvolumeclaim="a"}'
+        values: '0x1800'
+      - series: 'kube_job_status_completion_time{namespace="good",job_name="backup-nightly-1"}'
+        values: '_x29 3600x719 90000x719 176400x330'
+      # The backup of 25h and later ones failed.
+      - series: 'kube_persistentvolumeclaim_created{namespace="stopped",persistentvolumeclaim="a"}'
+        values: '0x1800'
+      - series: 'kube_job_status_completion_time{namespace="stopped",job_name="backup-nightly-1"}'
+        values: '_x29 3600x1770'
+      # Never backed up, and a job that isn't a backup.
+      - series: 'kube_persistentvolumeclaim_created{namespace="never",persistentvolumeclaim="a"}'
+        values: '0x1800'
+      - series: 'kube_job_status_completion_time{namespace="never",job_name="migrate"}'
+        values: '176400x1800'
+      # Created an hour ago.
+      - series: 'kube_persistentvolumeclaim_created{namespace="new",persistentvolumeclaim="a"}'
+        values: '_x1469 176400x330'
+      - series: 'kube_persistentvolumeclaim_created{namespace="monitoring",persistentvolumeclaim="a"}'
+        values: '0x1800'
+    promql_expr_test:
+      - expr: count by (alertname, namespace) (ALERTS{alertstate="firing"})
+        eval_time: 24h
+        exp_samples: []
+      - expr: count by (alertname, namespace) (ALERTS{alertstate="firing"})
+        eval_time: 50h
+        exp_samples:
+          - {labels: '{alertname="BackupMissing",namespace="stopped"}', value: 1}
+          - {labels: '{alertname="BackupMissing",namespace="never"}', value: 1}

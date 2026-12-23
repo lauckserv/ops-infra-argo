@@ -1,0 +1,9 @@
+apiVersion: v2
+name: k8up
+description: Backs up the volumes of the apps on the int cluster.
+type: application
+version: 1.0.0
+dependencies:
+  - name: k8up
+    repository: https://k8up-io.github.io/k8up
+    version: 4.10.1

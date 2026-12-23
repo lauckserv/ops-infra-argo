@@ -1,0 +1,5 @@
+apiVersion: v2
+name: app-backup
+description: Nightly backup of an app's namespace. The ApplicationSet apps-int adds it to every app.
+type: application
+version: 1.0.0

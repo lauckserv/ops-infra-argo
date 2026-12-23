@@ -1,0 +1,6 @@
+dependencies:
+- name: k8up
+  repository: https://k8up-io.github.io/k8up
+  version: 4.10.1
+digest: sha256:b63168e23da62acdc80c97371568c78067bbb5289be87d03319ee1561241b2b7
+generated: "2026-12-23T05:52:37.764724455Z"

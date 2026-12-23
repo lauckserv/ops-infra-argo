@@ -14,15 +14,22 @@ spec:
         revision: main
         directories:
           - path: mildlyimpressive/int/*
+  # Lets us pause an app, to restore its data. See ../app-backup/README.md.
+  preservedFields:
+    annotations: [argocd.argoproj.io/skip-reconcile]
   template:
     metadata:
       name: "{{ .path.basename }}"
     spec:
       project: apps
-      source:
-        repoURL: https://github.com/lauckserv/ops-cluster-production
-        targetRevision: main
-        path: "{{ .path.path }}"
+      sources:
+        - repoURL: https://github.com/lauckserv/ops-cluster-production
+          targetRevision: main
+          path: "{{ .path.path }}"
+        # Backs up the app's volumes every night.
+        - repoURL: https://github.com/lauckserv/ops-infra-argo
+          targetRevision: main
+          path: mildlyimpressive/app-backup
       destination:
         server: https://kubernetes.default.svc
         namespace: "{{ .path.basename }}"
