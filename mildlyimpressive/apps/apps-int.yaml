@@ -1,0 +1,43 @@
+# One Application per folder in mildlyimpressive/int of ops-cluster-production. The
+# folder is the name of the app, its release and its namespace.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: apps-int
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - git:
+        repoURL: https://github.com/lauckserv/ops-cluster-production
+        revision: main
+        directories:
+          - path: mildlyimpressive/int/*
+  template:
+    metadata:
+      name: "{{ .path.basename }}"
+    spec:
+      project: apps
+      source:
+        repoURL: https://github.com/lauckserv/ops-cluster-production
+        targetRevision: main
+        path: "{{ .path.path }}"
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "{{ .path.basename }}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        # An app may have to wait for another one. See ../README.md.
+        retry:
+          limit: 20
+          refresh: true
+          backoff:
+            duration: 10s
+            factor: 2
+            maxDuration: 3m
+        syncOptions:
+          - CreateNamespace=true
+          - ServerSideApply=true
