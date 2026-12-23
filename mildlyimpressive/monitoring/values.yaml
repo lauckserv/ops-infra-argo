@@ -1,0 +1,100 @@
+kube-prometheus-stack:
+  fullnameOverride: monitoring
+
+  # RKE2 only serves these metrics on the node itself by default, so Prometheus
+  # would report them as down.
+  kubeControllerManager:
+    enabled: false
+  kubeScheduler:
+    enabled: false
+  kubeProxy:
+    enabled: false
+  kubeEtcd:
+    enabled: false
+
+  prometheus:
+    prometheusSpec:
+      # Also use monitors and rules from outside this chart.
+      serviceMonitorSelectorNilUsesHelmValues: false
+      podMonitorSelectorNilUsesHelmValues: false
+      probeSelectorNilUsesHelmValues: false
+      ruleSelectorNilUsesHelmValues: false
+      scrapeConfigSelectorNilUsesHelmValues: false
+      retention: 30d
+      # Leaves room on the volume, which must not fill up.
+      retentionSize: 40GB
+      resources:
+        requests:
+          cpu: 200m
+          memory: 1Gi
+        limits:
+          memory: 3Gi
+      storageSpec:
+        volumeClaimTemplate:
+          spec:
+            accessModes: [ReadWriteOnce]
+            resources:
+              requests:
+                storage: 50Gi
+
+  alertmanager:
+    alertmanagerSpec:
+      # Mounted in /etc/alertmanager/secrets/alertmanager-urls.
+      secrets:
+        - alertmanager-urls
+      storage:
+        volumeClaimTemplate:
+          spec:
+            accessModes: [ReadWriteOnce]
+            resources:
+              requests:
+                storage: 1Gi
+    config:
+      route:
+        receiver: slack-other
+        group_by: [alertname, namespace]
+        group_wait: 30s
+        group_interval: 5m
+        repeat_interval: 12h
+        routes:
+          # Always firing. The outside service alerts when it stops arriving.
+          - receiver: heartbeat
+            matchers:
+              - alertname = "Watchdog"
+            group_wait: 0s
+            group_interval: 1m
+            repeat_interval: 5m
+          - receiver: "null"
+            matchers:
+              - severity =~ "info|none"
+          - receiver: slack-urgent
+            matchers:
+              - severity = "critical"
+            repeat_interval: 4h
+      receivers:
+        - name: "null"
+        - name: heartbeat
+          webhook_configs:
+            - url_file: /etc/alertmanager/secrets/alertmanager-urls/heartbeat
+              send_resolved: false
+        - name: slack-urgent
+          slack_configs:
+            - api_url_file: /etc/alertmanager/secrets/alertmanager-urls/slack-urgent
+              send_resolved: true
+              title: &title '{{ if eq .Status "firing" }}:red_circle:{{ else }}:large_green_circle:{{ end }} {{ .CommonLabels.alertname }} ({{ .Status }})'
+              text: &text '{{ range .Alerts }}{{ or .Annotations.description .Annotations.summary .Annotations.message }}{{ "\n" }}{{ end }}'
+        - name: slack-other
+          slack_configs:
+            - api_url_file: /etc/alertmanager/secrets/alertmanager-urls/slack-other
+              send_resolved: true
+              title: *title
+              text: *text
+
+  grafana:
+    testFramework:
+      enabled: false
+    admin:
+      existingSecret: grafana-admin
+    # Dashboards come from git, so Grafana keeps nothing itself.
+    persistence:
+      enabled: false
