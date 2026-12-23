@@ -1,0 +1,34 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: apps
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  description: Apps from ops-cluster-production
+  sourceRepos:
+    - https://github.com/lauckserv/ops-cluster-production
+  destinations:
+    - server: https://kubernetes.default.svc # int
+      namespace: "*"
+    # Not into the namespaces of the cluster and its tools.
+    - server: https://kubernetes.default.svc
+      namespace: "!kube-*"
+    - server: https://kubernetes.default.svc
+      namespace: "!argocd"
+    - server: https://kubernetes.default.svc
+      namespace: "!cert-manager"
+    - server: https://kubernetes.default.svc
+      namespace: "!external-secrets"
+    - server: https://kubernetes.default.svc
+      namespace: "!metallb-system"
+    - server: https://kubernetes.default.svc
+      namespace: "!monitoring"
+    - server: https://kubernetes.default.svc
+      namespace: "!traefik"
+    - server: https://kubernetes.default.svc
+      namespace: "!truenas-csi"
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace

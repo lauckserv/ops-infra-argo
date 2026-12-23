@@ -7,6 +7,9 @@ doesn't read this folder.
 - `argocd/`: the Argo CD chart and its values.
 - `apps/`: everything Argo CD deploys. `root.yaml` watches this folder, so a file
   merged here is deployed, and a change to `argocd/` upgrades Argo CD itself.
+- `apps/apps-int.yaml`: deploys the apps on `int`, one per folder in
+  `mildlyimpressive/int` of `ops-cluster-production`. This repository only has
+  Argo CD itself and the cluster tools.
 
 ## Installing it
 
