@@ -57,3 +57,11 @@ groups:
         annotations:
           summary: An Argo CD application is not healthy.
           description: The application {{ $labels.name }} has been {{ $labels.health_status }} for 30 minutes.
+      - alert: CertificateNotReady
+        expr: certmanager_certificate_ready_status{condition="True"} == 0
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: A certificate can't be issued or renewed.
+          description: cert-manager can't issue or renew {{ $labels.exported_namespace }}/{{ $labels.name }}.

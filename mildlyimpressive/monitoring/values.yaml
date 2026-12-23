@@ -89,6 +89,13 @@ kube-prometheus-stack:
               text: *text
 
   grafana:
+    ingress:
+      enabled: true
+      ingressClassName: traefik
+      hosts: [grafana.lauckserv.net]
+    grafana.ini:
+      server:
+        root_url: https://grafana.lauckserv.net
     testFramework:
       enabled: false
     admin:

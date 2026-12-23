@@ -1,0 +1,7 @@
+metallb:
+  # Only announces addresses in the local network, no BGP.
+  speaker:
+    frr:
+      enabled: false
+  frrk8s:
+    enabled: false

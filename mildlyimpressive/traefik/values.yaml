@@ -1,0 +1,51 @@
+traefik:
+  deployment:
+    replicas: 2
+  topologySpreadConstraints:
+    - maxSkew: 1
+      topologyKey: kubernetes.io/hostname
+      whenUnsatisfiable: ScheduleAnyway
+      labelSelector:
+        matchLabels:
+          app.kubernetes.io/name: traefik
+  podDisruptionBudget:
+    enabled: true
+    minAvailable: 1
+  service:
+    annotations:
+      # DNS points here.
+      metallb.io/loadBalancerIPs: 192.168.39.100
+    spec:
+      # Keeps the address of the client.
+      externalTrafficPolicy: Local
+  ports:
+    web:
+      http:
+        redirections:
+          entryPoint:
+            to: websecure
+            scheme: https
+            permanent: true
+  # For every ingress that doesn't bring its own certificate.
+  tlsStore:
+    default:
+      defaultCertificate:
+        secretName: wildcard-lauckserv
+  gatewayClass:
+    enabled: false
+  global:
+    checkNewVersion: false
+  metrics:
+    prometheus:
+      # Lets the chart render in CI, without a cluster.
+      disableAPICheck: true
+      service:
+        enabled: true
+      serviceMonitor:
+        enabled: true
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 512Mi

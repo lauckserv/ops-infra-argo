@@ -1,4 +1,6 @@
 argo-cd:
+  global:
+    domain: argocd.lauckserv.net
   # Not used: there is no single sign-on, and no notifications are set up.
   dex:
     enabled: false
@@ -10,7 +12,14 @@ argo-cd:
       enabled: true
       serviceMonitor:
         enabled: true
+  server:
+    ingress:
+      enabled: true
+      ingressClassName: traefik
   configs:
+    params:
+      # Traefik handles HTTPS.
+      server.insecure: true
     clusterCredentials:
       # The cluster Argo CD runs in. Without this it is called "in-cluster".
       # It has no credentials: Argo CD uses its own service account.
