@@ -1,0 +1,21 @@
+truenas-csi:
+  truenas:
+    # The TrueNAS address in the int network, so that storage traffic doesn't
+    # pass the router. The iSCSI portal listens on the same address.
+    url: wss://192.168.39.5
+    # TrueNAS uses a self-signed certificate.
+    insecureSkipTLS: true
+    defaultPool: ssd
+    existingSecret: truenas-api-key
+  storageClasses:
+    - name: truenas-iscsi
+      isDefault: true
+      # The API key may not delete datasets, because TrueNAS can't limit that to
+      # one dataset and the VM disks are on the same pool. See README.md.
+      reclaimPolicy: Retain
+      volumeBindingMode: WaitForFirstConsumer
+      parameters:
+        protocol: iscsi
+        datasetPath: k8s-int
+        sparse: "true"
+        fsType: ext4

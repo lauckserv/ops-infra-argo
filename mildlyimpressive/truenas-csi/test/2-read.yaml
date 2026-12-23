@@ -1,0 +1,23 @@
+# Apply after 1-write.yaml has finished. See ../README.md.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: read
+  namespace: storage-test
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        kubernetes.io/hostname: intwkr02
+      containers:
+        - name: read
+          image: busybox:1.37
+          command: [cat, /data/file]
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: test
