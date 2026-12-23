@@ -1,0 +1,8 @@
+# The rules are in alerts/rules.yaml.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: platform
+  namespace: {{ .Release.Namespace }}
+spec:
+  {{- .Files.Get "alerts/rules.yaml" | nindent 2 }}

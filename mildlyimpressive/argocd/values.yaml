@@ -4,6 +4,12 @@ argo-cd:
     enabled: false
   notifications:
     enabled: false
+  # The state of every application, for the alerts in ../monitoring.
+  controller:
+    metrics:
+      enabled: true
+      serviceMonitor:
+        enabled: true
   configs:
     clusterCredentials:
       # The cluster Argo CD runs in. Without this it is called "in-cluster".

@@ -1,0 +1,49 @@
+# promtool test rules mildlyimpressive/monitoring/alerts/test.yaml
+rule_files: [rules.yaml]
+evaluation_interval: 1m
+tests:
+  - name: Problems alert
+    interval: 1m
+    input_series:
+      - series: 'probe_success{target="vault"}'
+        values: '0x60'
+      - series: 'cilium_unreachable_health_endpoints{node="intwkr01"}'
+        values: '4x60'
+      - series: 'argocd_app_info{name="logging",sync_status="OutOfSync",health_status="Degraded"}'
+        values: '1x60'
+      - series: 'externalsecret_status_condition{exported_namespace="monitoring",name="grafana-admin",condition="Ready",status="False"}'
+        values: '1x60'
+      - series: 'clustersecretstore_status_condition{name="vault-backend",condition="Ready",status="False"}'
+        values: '1x60'
+      - series: 'probe_ssl_earliest_cert_expiry{instance="https://x"}'
+        values: '864000x90'
+    promql_expr_test:
+      - expr: count by (alertname) (ALERTS{alertstate="firing"})
+        eval_time: 60m
+        exp_samples:
+          - {labels: '{alertname="VaultDownOrSealed"}', value: 1}
+          - {labels: '{alertname="PodNetworkBroken"}', value: 1}
+          - {labels: '{alertname="ArgoAppOutOfSync"}', value: 1}
+          - {labels: '{alertname="ArgoAppUnhealthy"}', value: 1}
+          - {labels: '{alertname="ExternalSecretNotReady"}', value: 1}
+          - {labels: '{alertname="SecretStoreNotReady"}', value: 1}
+          - {labels: '{alertname="CertificateExpiresSoon"}', value: 1}
+  - name: Healthy is silent
+    interval: 1m
+    input_series:
+      - series: 'probe_success{target="vault"}'
+        values: '1x60'
+      - series: 'cilium_unreachable_health_endpoints{node="intwkr01"}'
+        values: '0x60'
+      - series: 'argocd_app_info{name="logging",sync_status="Synced",health_status="Healthy"}'
+        values: '1x60'
+      - series: 'externalsecret_status_condition{name="grafana-admin",condition="Ready",status="False"}'
+        values: '0x60'
+      - series: 'clustersecretstore_status_condition{name="vault-backend",condition="Ready",status="False"}'
+        values: '0x60'
+      - series: 'probe_ssl_earliest_cert_expiry{instance="https://x"}'
+        values: '5184000x60'
+    promql_expr_test:
+      - expr: ALERTS
+        eval_time: 60m
+        exp_samples: []

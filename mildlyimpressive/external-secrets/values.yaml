@@ -1,0 +1,4 @@
+external-secrets:
+  # For the alerts in ../monitoring.
+  serviceMonitor:
+    enabled: true

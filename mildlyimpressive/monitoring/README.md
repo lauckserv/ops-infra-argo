@@ -13,8 +13,13 @@ An alert that always fires, `Watchdog`, pings an outside service every 5 minutes
 When the pings stop, because `int`, the host or the internet connection is down,
 that service alerts.
 
-The metrics of etcd, the scheduler, the controller manager and kube-proxy are not
-collected yet, because RKE2 has to be told to serve them.
+The standard Kubernetes alerts come with the chart. Our own are in
+`alerts/rules.yaml`: Vault, pod traffic between nodes, external-secrets and Argo
+CD. After changing them, run `promtool test rules alerts/test.yaml`.
+
+etcd and Cilium only serve their metrics because of `etcd-expose-metrics` and
+`prometheus.enabled` in `tofu/modules/rke2` of `mildly-impressive-infra`. The
+metrics of the scheduler, the controller manager and kube-proxy are not collected.
 
 ## Secrets
 
