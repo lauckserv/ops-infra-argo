@@ -1,0 +1,13 @@
+cert-manager:
+  crds:
+    enabled: true
+  startupapicheck:
+    enabled: false
+  # The domain controllers also answer for lauckserv.net, but don't have the
+  # public record that proves we own it. Ask public resolvers, over HTTPS.
+  extraArgs:
+    - --dns01-recursive-nameservers-only
+    - --dns01-recursive-nameservers=https://1.1.1.1/dns-query,https://9.9.9.9/dns-query
+  prometheus:
+    servicemonitor:
+      enabled: true

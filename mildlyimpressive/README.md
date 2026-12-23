@@ -48,11 +48,11 @@ on a machine that can reach 192.168.39.10.
 
 ## Opening it
 
-There is no ingress on `int` yet, so use a port forward and open
-<https://localhost:8080>. The browser warns about the certificate.
+<https://argocd.lauckserv.net>. During the first install, before the ingress and
+its certificate exist, use a port forward and open <http://localhost:8080>:
 
 ```bash
-kubectl -n argocd port-forward svc/argocd-server 8080:443
+kubectl -n argocd port-forward svc/argocd-server 8080:80
 ```
 
 The user is `admin`, with this password:

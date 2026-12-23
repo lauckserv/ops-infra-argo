@@ -51,14 +51,11 @@ openssl rand -base64 24 | tr -d '\n' |
 
 ## Opening it
 
-There is no ingress yet:
+<https://grafana.lauckserv.net>, as `admin`. The password:
 
 ```bash
-kubectl -n monitoring port-forward svc/monitoring-grafana 3000:80
 vault kv get -mount=kubernetes -field=admin-password grafana-admin
 ```
-
-Then open <http://localhost:3000> as `admin`.
 
 ## Testing the alerts
 

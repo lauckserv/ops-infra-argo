@@ -1,0 +1,24 @@
+# 192.168.39.x: nodes are below .100, DHCP starts at .200.
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: int
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    # After the CRDs and the webhook that validates it.
+    argocd.argoproj.io/sync-wave: "1"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  addresses:
+    - 192.168.39.100-192.168.39.199
+---
+apiVersion: metallb.io/v1beta1
+kind: L2Advertisement
+metadata:
+  name: int
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  ipAddressPools: [int]
