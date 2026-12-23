@@ -63,7 +63,7 @@ Sends one alert to each channel. They resolve by themselves after 5 minutes.
 for severity in critical warning; do
   kubectl -n monitoring exec alertmanager-monitoring-alertmanager-0 -c alertmanager -- \
     amtool alert add "Test-$severity" severity=$severity \
-    --annotation=description="Test of the $severity channel" \
+    --annotation="description=\"Test of the $severity channel\"" \
     --alertmanager.url=http://localhost:9093
 done
 ```
