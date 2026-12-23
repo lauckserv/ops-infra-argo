@@ -1,0 +1,6 @@
+dependencies:
+- name: truenas-csi
+  repository: https://raw.githubusercontent.com/truenas/truenas-csi/master/charts
+  version: 1.4.0
+digest: sha256:beeefe8ac10b3aa63c0764a2c7a17f8935a294d0b201a5b9d1611ba1fc234096
+generated: "2026-12-23T01:34:12.848145953Z"

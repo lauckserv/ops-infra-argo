@@ -1,0 +1,9 @@
+apiVersion: v2
+name: truenas-csi
+description: Volumes on the TrueNAS for the int cluster, over iSCSI.
+type: application
+version: 1.0.0
+dependencies:
+  - name: truenas-csi
+    repository: https://raw.githubusercontent.com/truenas/truenas-csi/master/charts
+    version: 1.4.0

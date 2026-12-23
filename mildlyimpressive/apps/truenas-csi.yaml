@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: truenas-csi
+  namespace: argocd
+spec:
+  project: platform
+  source:
+    repoURL: https://github.com/lauckserv/ops-infra-argo
+    targetRevision: main
+    path: mildlyimpressive/truenas-csi
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: truenas-csi
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
