@@ -1,0 +1,16 @@
+apiVersion: v2
+name: logging
+description: Loki and Alloy, the logs of the int cluster.
+type: application
+version: 1.0.0
+dependencies:
+  - name: loki
+    repository: https://grafana-community.github.io/helm-charts
+    version: 22.6.0
+  - name: alloy
+    repository: https://grafana.github.io/helm-charts
+    version: 1.17.0
+  - name: alloy
+    alias: alloy-events
+    repository: https://grafana.github.io/helm-charts
+    version: 1.17.0
