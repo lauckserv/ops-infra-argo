@@ -1,0 +1,9 @@
+apiVersion: v2
+name: external-secrets
+description: external-secrets on the int cluster, reading from Vault.
+type: application
+version: 1.0.0
+dependencies:
+  - name: external-secrets
+    repository: https://charts.external-secrets.io
+    version: 2.15.0
