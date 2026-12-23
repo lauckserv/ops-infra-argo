@@ -9,8 +9,6 @@ kube-prometheus-stack:
     enabled: false
   kubeProxy:
     enabled: false
-  kubeEtcd:
-    enabled: false
 
   prometheus:
     prometheusSpec:
@@ -98,3 +96,14 @@ kube-prometheus-stack:
     # Dashboards come from git, so Grafana keeps nothing itself.
     persistence:
       enabled: false
+
+# Checks addresses from the outside, as a client would.
+prometheus-blackbox-exporter:
+  fullnameOverride: blackbox
+  serviceMonitor:
+    enabled: true
+    targets:
+      # Only answers 200 when it is unsealed.
+      - name: vault
+        url: https://vault.lauckserv.net/v1/sys/health
+        interval: 60s

@@ -1,0 +1,59 @@
+groups:
+  - name: platform
+    rules:
+      - alert: VaultDownOrSealed
+        expr: probe_success{target="vault"} == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: Vault is sealed or can't be reached.
+          description: Vault is sealed or can't be reached. After a restart it has to be unsealed on the Synology. Running apps keep the secrets they have.
+      - alert: CertificateExpiresSoon
+        expr: probe_ssl_earliest_cert_expiry - time() < 14 * 86400
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: A certificate expires within 14 days.
+          description: The certificate of {{ $labels.instance }} expires in {{ $value | humanizeDuration }}.
+      - alert: PodNetworkBroken
+        expr: cilium_unreachable_health_endpoints > 0
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: Pods can't reach other nodes.
+          description: Pods on {{ $labels.node }} can't reach pods on {{ $value }} other node(s), even if all nodes are Ready. Run cilium-health status --probe in a Cilium pod.
+      - alert: SecretStoreNotReady
+        expr: clustersecretstore_status_condition{condition="Ready",status="False"} == 1
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: external-secrets can't log in to Vault.
+          description: The secret store {{ $labels.name }} is not ready, so secrets are not updated.
+      - alert: ExternalSecretNotReady
+        expr: externalsecret_status_condition{condition="Ready",status="False"} == 1
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: A secret can't be read from Vault.
+          description: The ExternalSecret {{ $labels.exported_namespace }}/{{ $labels.name }} can't be synced.
+      - alert: ArgoAppOutOfSync
+        expr: argocd_app_info{sync_status!="Synced"} == 1
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: An Argo CD application is not in sync.
+          description: The application {{ $labels.name }} has been {{ $labels.sync_status }} for 30 minutes.
+      - alert: ArgoAppUnhealthy
+        expr: argocd_app_info{health_status!="Healthy"} == 1
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: An Argo CD application is not healthy.
+          description: The application {{ $labels.name }} has been {{ $labels.health_status }} for 30 minutes.

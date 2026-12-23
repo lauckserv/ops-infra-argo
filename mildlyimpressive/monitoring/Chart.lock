@@ -2,5 +2,8 @@ dependencies:
 - name: kube-prometheus-stack
   repository: https://prometheus-community.github.io/helm-charts
   version: 96.9.1
-digest: sha256:3e12ee98ffbc55557e5298ee119b10b186693009f65dccadb26a7b6cb89ff012
-generated: "2026-12-23T01:53:54.84852447Z"
+- name: prometheus-blackbox-exporter
+  repository: https://prometheus-community.github.io/helm-charts
+  version: 12.1.1
+digest: sha256:20b4ec996fe994faf4250bf5f57f211012153dcf3d7d1c63558c82d5900484ae
+generated: "2026-12-23T02:41:49.349211826Z"
