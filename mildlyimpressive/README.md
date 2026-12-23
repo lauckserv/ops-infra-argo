@@ -46,6 +46,17 @@ on a machine that can reach 192.168.39.10.
    After a few minutes, `root` and `argocd` are `Synced` and `Healthy`. From then
    on, change it through pull requests, not with `helm upgrade`.
 
+## Order on a new cluster
+
+Argo CD deploys every app at once, but some need another one first: several use the
+resource types that `monitoring` installs, and secrets come through
+`external-secrets`. Their syncs fail until the other app is there. By default Argo
+CD gives up on a commit after 5 retries, about 2.5 minutes, so each app has a
+`retry` policy that keeps trying for about 50 minutes. After that, press **Sync**.
+
+To rebuild the whole cluster, follow `docs/rebuild-int.md` in
+`mildly-impressive-infra`.
+
 ## Opening it
 
 <https://argocd.lauckserv.net>. During the first install, before the ingress and
